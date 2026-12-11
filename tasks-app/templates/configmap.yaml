@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.tasksApi.configMapName }}
+data:
+  NORMALIZER_URL: {{ .Values.tasksApi.config.normalizerUrl | quote }}
+  READY_AFTER_SECONDS: {{ .Values.tasksApi.config.readyAfterSeconds | quote }}

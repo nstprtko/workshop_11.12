@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-api
+spec:
+  replicas: {{ .Values.tasksApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: tasks-api
+  template:
+    metadata:
+      labels:
+        app: tasks-api
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.tasksApi.image.repository }}:{{ .Values.tasksApi.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.tasksApi.containerPort }}
+          resources:
+            {{- toYaml .Values.tasksApi.resources | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.tasksApi.configMapName }}
+          env:
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.tasksApi.apiToken.existingSecret }}
+                  key: {{ .Values.tasksApi.apiToken.secretKey }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.tasksApi.livenessProbe.path }}
+              port: {{ .Values.tasksApi.containerPort }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.tasksApi.readinessProbe.path }}
+              port: {{ .Values.tasksApi.containerPort }}

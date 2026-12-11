@@ -1,0 +1,26 @@
+tasksApi:
+  replicaCount: 3
+  image:
+    repository: tasks-api
+    tag: local
+  containerPort: 5000
+  service:
+    port: 5000
+  configMapName: tasks-api-config
+  config:
+    normalizerUrl: http://title-normalizer:5001
+    readyAfterSeconds: "15"
+  apiToken:
+    existingSecret: tasks-api-token
+    secretKey: API_TOKEN
+  livenessProbe:
+    path: /livez
+  readinessProbe:
+    path: /readyz
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
